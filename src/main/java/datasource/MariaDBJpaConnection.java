@@ -1,35 +1,24 @@
 package datasource;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
 
-public class MariaDBConnection {
 
-    private static Connection conn = null;
+public class MariaDBJpaConnection {
 
-    public static Connection getConnection() {
-        if (conn==null) {
-            try {
-                conn = DriverManager.getConnection(
-                        "jdbc:mariadb://localhost:3306/currency_converter?user=appuser&password=password");
-            } catch (SQLException e) {
-                System.out.println("Connection failed.");
-                e.printStackTrace();
+        private static EntityManagerFactory emf = null;
+        private static EntityManager em = null;
+
+        public static EntityManager getInstance() {
+            // you need to add synchronization if you run in a multi-threaded environment
+
+            if (em==null) {
+                if (emf==null) {
+                    emf = Persistence.createEntityManagerFactory("CurrencyConverterMariaDbUnit");
+                }
+                em = emf.createEntityManager();
             }
-            return conn;
+            return em;
         }
-        else {
-            return conn;
-        }
-    }
-
-    public static void terminate() {
-        try {
-            getConnection().close();
-        } catch (SQLException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-    }
 }

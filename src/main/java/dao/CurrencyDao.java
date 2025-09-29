@@ -1,50 +1,76 @@
 package dao;
 
-import java.sql.*;
-
-import datasource.MariaDBConnection;
 import entity.CurrencyType;
+import jakarta.persistence.EntityManager;
 
 import java.util.*;
 
 public class CurrencyDao {
 
+    public void persist(CurrencyType currencyType) {
+        EntityManager em = datasource.MariaDBJpaConnection.getInstance();
+        em.getTransaction().begin();
+        em.persist(currencyType);
+        em.getTransaction().commit();
+    }
+
+    public CurrencyType find(int id) {
+        EntityManager em = datasource.MariaDBJpaConnection.getInstance();
+        CurrencyType currency = em.find(CurrencyType.class, id);
+        return currency;
+    }
+
     public double getRate(String abbreviation) {
-        Connection conn = MariaDBConnection.getConnection();
-        String sql = "SELECT rate FROM currency WHERE abbreviation=?";
         double rate = 0;
-
+        System.out.println("Find rate for " + abbreviation);
         try {
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, abbreviation);
-
-            ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                double rateToEur = rs.getDouble(1);
-                rate = rateToEur;
+            EntityManager em = datasource.MariaDBJpaConnection.getInstance();
+            List<CurrencyType> currencies = em.createQuery("select ct from CurrencyType ct").getResultList();
+            for (CurrencyType currencyType : currencies) {
+                if (currencyType.getAbbrevation().equals(abbreviation)) {
+                    rate = currencyType.getRateToEur();
+                }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Data not found.");
         }
         return rate;
     }
 
-    public ArrayList<String> getAbbreviations() {
-        Connection conn = MariaDBConnection.getConnection();
-        String sql = "SELECT abbreviation FROM currency";
-        ArrayList<String> abbreviations = new ArrayList<>();
-
+    public String getName(String abbreviation) {
+        String name = "";
+        System.out.println("Find rate for " + abbreviation);
         try {
-            Statement s = conn.createStatement();
-            ResultSet rs = s.executeQuery(sql);
-
-            while (rs.next()) {
-                abbreviations.add(rs.getString(1));
+            EntityManager em = datasource.MariaDBJpaConnection.getInstance();
+            List<CurrencyType> currencies = em.createQuery("select ct from CurrencyType ct").getResultList();
+            for (CurrencyType currencyType : currencies) {
+                if (currencyType.getAbbrevation().equals(abbreviation)) {
+                    name = currencyType.getName();
+                }
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Data not found.");
         }
-        return abbreviations;
+        return name;
+    }
+
+    public List<CurrencyType> findAll(){
+            EntityManager em = datasource.MariaDBJpaConnection.getInstance();
+            List<CurrencyType> currencies = em.createQuery("select ct from CurrencyType ct").getResultList();
+            return currencies;
+    }
+
+    public void update(CurrencyType currencyType) {
+        EntityManager em = datasource.MariaDBJpaConnection.getInstance();
+        em.getTransaction().begin();
+        em.merge(currencyType);
+        em.getTransaction().commit();
+    }
+
+    public void delete(CurrencyType currencyType) {
+        EntityManager em = datasource.MariaDBJpaConnection.getInstance();
+        em.getTransaction().begin();
+        em.remove(currencyType);
+        em.getTransaction().commit();
     }
 }
