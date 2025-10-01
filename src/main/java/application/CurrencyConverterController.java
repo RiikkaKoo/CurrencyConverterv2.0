@@ -1,8 +1,11 @@
 package application;
 
 import dao.CurrencyDao;
+import dao.TransactionDao;
 import entity.CurrencyConverter;
 import entity.CurrencyType;
+import entity.Transaction;
+import org.checkerframework.checker.units.qual.C;
 import view.CurrencyConverterView;
 
 import java.util.ArrayList;
@@ -14,9 +17,22 @@ public class CurrencyConverterController {
     private CurrencyConverterView view;
     private CurrencyConverter converter = new CurrencyConverter();
     private CurrencyDao dao = new CurrencyDao();
+    private TransactionDao transactionDao = new TransactionDao();
 
     public CurrencyConverterController(CurrencyConverterView view) {
         this.view = view;
+        fillChoiceBoxes();
+    }
+
+    private void fillChoiceBoxes() {
+        dao.persist(new CurrencyType("EUR", "Euro", 1.0000));
+        dao.persist(new CurrencyType("USD", "United States dollar", 0.8504));
+        dao.persist(new CurrencyType("GBP", "British pound", 1.1459));
+        dao.persist(new CurrencyType("JPY", "Japanese yen", 0.0057));
+        dao.persist(new CurrencyType("KRW", "South Korean won", 0.0006));
+        dao.persist(new CurrencyType("SEK", "Swedish krona", 0.0907));
+        dao.persist(new CurrencyType("AUD", "Australian dollar", 0.5619));
+        dao.persist(new CurrencyType("CHF", "Swiss franc", 1.0699));
         getCurrencies();
     }
 
@@ -49,22 +65,6 @@ public class CurrencyConverterController {
             view.setTooltipForSelector2(name);
         }
     }
-
-    /*public double getRate(String abbreviation) {
-        try {
-            List<CurrencyType> currencyTypes = dao.findAll();
-            double rate = 0;
-            for (CurrencyType ct : currencyTypes) {
-                if (ct.getAbbrevation().equals(abbreviation)) {
-                    rate = ct.getRateToEur();
-                }
-            }
-            return rate;
-        } catch (Exception e) {
-            System.out.println("Data not found.");
-            return 0;
-        }
-    }*/
 
     private boolean checkIfDouble(String input) {
         try {
@@ -113,6 +113,7 @@ public class CurrencyConverterController {
                 //System.out.println(convertedAmount);
                 String formatted = String.format(str, convertedAmount);
                 view.setTextInField2(formatted);
+                transactionDao.persist(new Transaction(fixDouble(amount), dao.findByAbbreviation(t1), dao.findByAbbreviation(t2))); // Save the transaction into the database
             }
         } catch (Exception e) {
             e.printStackTrace();

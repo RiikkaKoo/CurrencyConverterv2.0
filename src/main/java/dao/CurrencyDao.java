@@ -60,6 +60,21 @@ public class CurrencyDao {
             return currencies;
     }
 
+    public CurrencyType findByAbbreviation(String abb) {
+        try {
+            EntityManager em = datasource.MariaDBJpaConnection.getInstance();
+            CurrencyType currency = em.createQuery("select ct from CurrencyType ct WHERE ct.abbreviation = :ctAbb",
+                            CurrencyType.class)
+                    .setParameter("ctAbb", abb)
+                    .getSingleResult();
+            return currency;
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Data not found.");
+            return null;
+        }
+    }
+
     public void update(CurrencyType currencyType) {
         EntityManager em = datasource.MariaDBJpaConnection.getInstance();
         em.getTransaction().begin();
